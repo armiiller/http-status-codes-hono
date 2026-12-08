@@ -13,6 +13,9 @@ describe("GET /", () => {
     expect(html).toContain('<meta name="description"');
     expect(html).toContain('<link rel="canonical" href="https://statuscode.app/" />');
     expect(html).toContain('<meta property="og:title" content="statuscode.app — HTTP Status Code Generator">');
+    expect(html).toContain('<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/apple-touch-icon.png" />');
+    expect(html).toContain('<link rel="manifest" href="/site.webmanifest" />');
     expect(html).toContain('id="tester"');
     expect(html).toContain('<a class="code-num c2" href="/200">200</a>');
     expect(html).toContain('<a class="code-num c4" href="/404">404</a>');

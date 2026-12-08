@@ -12,6 +12,14 @@
   "vars": {
     "INDEXNOW_KEY": "0c37b9c2b05a5ff86d5848d7e49a88b5"
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "DYNAMIC_ENDPOINTS", "class_name": "DynamicEndpoint" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DynamicEndpoint"] }
+  ],
   "assets": {
     "directory": "./public",
     "not_found_handling": "none"

@@ -1,10 +1,14 @@
 import { Hono } from "hono";
 import { logger } from "hono/logger";
-import { INFORMATIONAL_STATUSES, NULL_BODY_STATUSES, STATUS_TEXT } from "./statusCodes";
+import dynamic from "./dynamic";
+import { STATUS_TEXT } from "./statusCodes";
+import { buildStatusResponse } from "./statusResponse";
 import { renderPage } from "./template";
-import { clamp, sanitizeFilename } from "./utils";
+import { clamp, sanitizeFilename, sleep } from "./utils";
 
-const app = new Hono();
+export { DynamicEndpoint } from "./dynamicEndpoint";
+
+const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", logger());
 
@@ -98,6 +102,8 @@ app.all("/ip", (c) => {
   return c.text(ip);
 });
 
+app.route("/", dynamic);
+
 app.all("/:code{[0-9]+}", async (c) => {
   const sleepParam = c.req.query("sleep");
   if (sleepParam !== undefined) {
@@ -105,28 +111,15 @@ app.all("/:code{[0-9]+}", async (c) => {
     if (Number.isNaN(sleepMs)) {
       throw new Error(`invalid sleep value: ${sleepParam}`);
     }
-    const clampedMs = clamp(sleepMs, 0, 5000);
-    await new Promise((resolve) => setTimeout(resolve, clampedMs));
+    await sleep(clamp(sleepMs, 0, 5000));
   }
 
   const code = Number.parseInt(c.req.param("code"), 10);
-  const text = STATUS_TEXT[code];
-  if (text === undefined) {
+  if (STATUS_TEXT[code] === undefined) {
     return c.notFound();
   }
 
-  if (INFORMATIONAL_STATUSES.has(code)) {
-    return new Response(
-      `Cannot send a final ${code} ${text} response: the Fetch API only allows response statuses in the 200-599 range, so Cloudflare Workers cannot emit informational 1xx statuses as a final response.`,
-      { status: 501 }
-    );
-  }
-
-  if (NULL_BODY_STATUSES.has(code)) {
-    return new Response(null, { status: code });
-  }
-
-  return new Response(text, { status: code });
+  return buildStatusResponse(code);
 });
 
 export default app;
