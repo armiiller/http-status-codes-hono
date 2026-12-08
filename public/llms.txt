@@ -10,7 +10,9 @@ Running on Cloudflare Workers via [Hono](https://hono.dev). Source: https://gith
 - [/echo](https://statuscode.app/echo): Any HTTP method returns a JSON summary of the request received — method, path, query params, headers, and body (JSON-parsed if `content-type: application/json`, otherwise raw text).
 - [/ip](https://statuscode.app/ip): Any HTTP method returns the connecting client's IP address as plain text, read from the `CF-Connecting-IP` header Cloudflare sets on every request. Returns `500` if that header is somehow missing.
 
+- [/dynamic](https://statuscode.app/dynamic): Create a persistent test endpoint at `/dynamic/{id}` whose response (status 200–599, `delayMs` up to 30000, headers, body, and a `failureRate`/`failureStatus` for random failures) can be changed later. Create with `POST /api/dynamic` (JSON body optional), which returns `{ id, url, token }`. Manage with `GET`/`PATCH`/`PUT`/`DELETE /api/dynamic/{id}` and `Authorization: Bearer {token}`. The browser editor is at `/dynamic/edit/{id}#token={token}`. Endpoints are deleted after 30 days without requests or edits.
+
 ## Notes
 
 - Two status code groups can't be emitted exactly per the underlying HTTP semantics due to a Cloudflare Workers/Fetch API platform constraint: `/100`, `/101`, `/102`, `/103` return `501 Not Implemented` with an explanatory body instead of a final 1xx status; `/204`, `/205`, `/304` return the correct status with an empty body instead of the reason phrase text. Every other code behaves exactly as documented.
-- No request data is captured or stored by this service.
+- No request data is captured or stored by this service. Only dynamic endpoint settings are stored.

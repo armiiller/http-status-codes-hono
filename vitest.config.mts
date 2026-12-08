@@ -5,6 +5,9 @@ export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.jsonc" },
+      miniflare: {
+        bindings: { DYNAMIC_ID_SECRET: "test-dynamic-id-secret" },
+      },
     }),
   ],
 });

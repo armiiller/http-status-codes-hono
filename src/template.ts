@@ -1,8 +1,5 @@
 import { COMMON_CODES, STATUS_CLASSES, STATUS_SUMMARY, noteForStatus, statusName } from "./content";
-
-const SITE_URL = "https://statuscode.app";
-const SITE_NAME = "statuscode.app";
-const GITHUB_URL = "https://github.com/armiiller/http-status-codes-hono";
+import { GITHUB_URL, ICON_COPY, SITE_NAME, SITE_URL, codeBlock, copyButton, escapeHtml, renderLayout } from "./layout";
 
 const PRESETS: Array<{ code: number; sleep?: number; label?: string }> = [
   { code: 200 },
@@ -15,27 +12,8 @@ const PRESETS: Array<{ code: number; sleep?: number; label?: string }> = [
   { code: 504, sleep: 3000, label: "504 + 3s delay" },
 ];
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 function classKey(code: number): string {
   return `c${Math.floor(code / 100)}`;
-}
-
-const ICON_COPY = `<svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="currentColor" d="M5 1.5A1.5 1.5 0 0 1 6.5 0h7A1.5 1.5 0 0 1 15 1.5v7a1.5 1.5 0 0 1-1.5 1.5H12V8.5h1.5v-7h-7V3H5V1.5Z"/><path fill="currentColor" d="M1 6.5A1.5 1.5 0 0 1 2.5 5h7A1.5 1.5 0 0 1 11 6.5v7A1.5 1.5 0 0 1 9.5 15h-7A1.5 1.5 0 0 1 1 13.5v-7Zm1.5 0v7h7v-7h-7Z"/></svg>`;
-const ICON_GITHUB = `<svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>`;
-
-function copyButton(text: string, label: string): string {
-  return `<button type="button" class="icon-btn" data-copy="${escapeHtml(text)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${ICON_COPY}</button>`;
-}
-
-function codeBlock(command: string): string {
-  return `<div class="snippet"><pre><code>${escapeHtml(command)}</code></pre>${copyButton(command, "Copy command")}</div>`;
 }
 
 function renderPresets(): string {
@@ -107,18 +85,6 @@ const CLIENT_SCRIPT = `
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var origin = location.protocol === "file:" ? "${SITE_URL}" : location.origin;
-
-  // ---- Copy buttons ----
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-copy]");
-    if (!btn) return;
-    var text = btn.getAttribute("data-copy");
-    var done = function () {
-      btn.classList.add("copied");
-      setTimeout(function () { btn.classList.remove("copied"); }, 1200);
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
-  });
 
   // ---- Live tester ----
   var form = $("#tester");
@@ -231,50 +197,22 @@ const CLIENT_SCRIPT = `
 })();
 `;
 
+const NAV = [
+  { href: "#try", label: "Try it" },
+  { href: "#endpoints", label: "Endpoints" },
+  { href: "#codes", label: "Status codes" },
+  { href: "/dynamic", label: "Dynamic" },
+];
+
 export function renderPage(title: string, description: string): string {
-  return `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${title}</title>
-    <meta name="description" content="${description}">
-    <meta name="color-scheme" content="light dark">
-    <link rel="canonical" href="${SITE_URL}/" />
-    <link rel="icon" href="/favicon.ico" />
-
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="${SITE_NAME}">
-    <meta property="og:title" content="${title}">
-    <meta property="og:description" content="${description}">
-    <meta property="og:url" content="${SITE_URL}/">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="${title}">
-    <meta name="twitter:description" content="${description}">
-
-    <link rel="stylesheet" href="/app.css" />
-    <script type="application/ld+json">${renderJsonLd(description)}</script>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap header-inner">
-        <a class="brand" href="/" aria-label="statuscode.app home">
-          <span class="brand-mark" aria-hidden="true">200</span>
-          <span>statuscode<span class="muted">.app</span></span>
-        </a>
-        <nav aria-label="Primary">
-          <a href="#try">Try it</a>
-          <a href="#endpoints">Endpoints</a>
-          <a href="#codes">Status codes</a>
-          <a class="nav-gh" href="${GITHUB_URL}" rel="noopener">${ICON_GITHUB}<span>GitHub</span></a>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main">
-      <section class="hero">
+  return renderLayout({
+    title,
+    description,
+    path: "/",
+    nav: NAV,
+    jsonLd: renderJsonLd(description),
+    script: CLIENT_SCRIPT,
+    main: `      <section class="hero">
         <div class="wrap hero-grid">
           <div class="hero-copy">
             <p class="eyebrow">Free HTTP testing endpoint &middot; no signup</p>
@@ -395,6 +333,11 @@ export function renderPage(title: string, description: string): string {
               <p>Returns a dummy file as an attachment for testing download handling. Optional query parameters: <code>filename</code> (default <code>download.txt</code>), <code>size</code> in bytes (default 1024, max 10&nbsp;MiB), and <code>type</code> for the Content-Type header (default <code>application/octet-stream</code>).</p>
               ${codeBlock(`curl -OJ "${SITE_URL}/download?filename=report.csv&size=2048&type=text/csv"`)}
             </article>
+            <article class="endpoint endpoint-wide">
+              <div class="endpoint-head"><code class="route">/dynamic/{id}</code><a class="muted small" href="/dynamic">create one</a></div>
+              <p>Create your own endpoint <a href="/dynamic">in the browser</a> or with the API, then change what it returns without changing the URL. It answers any method and any sub-path, and is deleted after 30 days unused. Options: <code>status</code> (200&ndash;599), <code>delayMs</code> (up to 30000), <code>headers</code>, <code>body</code>, and <code>failureRate</code> (0&ndash;1) with <code>failureStatus</code> to fail only some requests. Creating one returns an edit <code>token</code>; send it as <code>Authorization: Bearer &hellip;</code> to <code>GET</code>, <code>PATCH</code>, <code>PUT</code>, or <code>DELETE</code> <code>/api/dynamic/{id}</code>.</p>
+              ${codeBlock(`curl -X POST ${SITE_URL}/api/dynamic \\\n  -d '{"status":200,"delayMs":1000}'\n\ncurl -X PATCH ${SITE_URL}/api/dynamic/{id} \\\n  -H "authorization: Bearer {token}" \\\n  -d '{"status":503}'`)}
+            </article>
           </div>
         </div>
       </section>
@@ -430,7 +373,7 @@ export function renderPage(title: string, description: string): string {
             </div>
             <div>
               <h3>What happens to my requests?</h3>
-              <p>Nothing is captured or stored. Responses are generated on the fly, and you can read every line of the code <a href="${GITHUB_URL}" rel="noopener">on GitHub</a>.</p>
+              <p>Nothing about your requests is captured or stored. Responses are generated on the fly. The only thing saved is the settings of any <a href="/dynamic">dynamic endpoint</a> you create. You you can read every line of the code <a href="${GITHUB_URL}" rel="noopener">on GitHub</a>.</p>
             </div>
             <div>
               <h3>Is it free?</h3>
@@ -443,16 +386,6 @@ export function renderPage(title: string, description: string): string {
           </div>
         </div>
       </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <p>Built by <a href="https://austinmiller.dev">Austin Miller</a>. Runs on <a href="https://workers.cloudflare.com" rel="noopener">Cloudflare Workers</a>. Source on <a href="${GITHUB_URL}" rel="noopener">GitHub</a>.</p>
-        <p class="muted"><a href="/llms.txt">llms.txt</a> &middot; No request data stored</p>
-      </div>
-    </footer>
-
-    <script>${CLIENT_SCRIPT}</script>
-  </body>
-</html>`;
+`,
+  });
 }
